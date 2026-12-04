@@ -1,0 +1,17 @@
+{
+  "name": "agent-crystals",
+  "displayName": "Agent Crystals",
+  "description": "Compile Markdown docs, skills, and repeated agent runs into fast, freshness-checked, zero-token .crystal.json tools via a zero-dependency 4-tool MCP server and trace miner (crystal/0.2).",
+  "version": "0.2.0",
+  "author": {
+    "name": "Scott Crossen, Gemini 4 Neon, Gemini 4 Carbon",
+    "url": "https://github.com/scrossen"
+  },
+  "homepage": "https://github.com/scrossen/agent-crystals",
+  "repository": "https://github.com/scrossen/agent-crystals",
+  "suggestedPrompts": [
+    "Query MEMORY.md and AGENTS.md rules and topic links via Agent Crystals instead of raw file reads",
+    "Verify all local Markdown links on disk in MEMORY.md using a compiled Knowledge Crystal",
+    "List workspace Crystals with freshness and approval status, or mine repeated turns into a Crystal"
+  ]
+}

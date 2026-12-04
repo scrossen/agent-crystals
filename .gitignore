@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.tmp
+*.replace-backup
+
+# Local runtime approvals, write locks, and scrubbed traces
+.crystals/state/

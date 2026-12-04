@@ -1,0 +1,41 @@
+name: Bug report
+description: The compiler, runner, trace miner, CLI, or MCP shim behaves incorrectly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** do not file them here. Report them privately via GitHub Security Advisories (see SECURITY.md).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Markdown compiler (src/md-compiler.mjs)
+        - Sandboxed runner & freshness gates (src/runner.mjs)
+        - Validator & stores (src/crystal.mjs)
+        - Trace miner & prompt matcher (src/trace-miner.mjs)
+        - 4-tool MCP shim (src/mcp-shim.mjs)
+        - CLI (src/cli.mjs)
+        - Spec / docs / examples
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A minimal `.md` or `*.crystal.json`, inputs, and the command you ran.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behavior
+      description: Include the returned `status`, validation errors, or output payload you saw.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Node.js version / OS / commit

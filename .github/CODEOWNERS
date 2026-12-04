@@ -1,0 +1,6 @@
+# Default owner for everything in the repository.
+*                     @scrossen
+
+# File format reference and core runtime require maintainer review.
+/FORMAT.md            @scrossen
+/src/                 @scrossen

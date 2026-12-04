@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agent-crystals": {
+      "command": "node",
+      "args": [
+        "<PATH_TO_AGENT_CRYSTALS>/src/mcp-shim.mjs",
+        "--allow-dynamic-workspace"
+      ]
+    }
+  }
+}

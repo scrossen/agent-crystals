@@ -1,0 +1,36 @@
+{
+  "name": "agent-crystals",
+  "version": "0.2.0",
+  "description": "Open-source compiler, sandboxed runner, trace miner, and 4-tool MCP server that compiles Markdown docs, skills, and repeated agent runs into fast, freshness-checked, zero-token .crystal.json tools.",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "bin": {
+    "agent-crystals": "./src/cli.mjs",
+    "agent-crystals-mcp": "./src/mcp-shim.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node demo.mjs",
+    "bench": "node benchmarks/run-v2-benchmarks.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-crystals",
+    "compiled-markdown",
+    "markdown-compiler",
+    "trace-miner",
+    "mcp-server",
+    "mcp",
+    "deterministic-workflows",
+    "skills",
+    "runbooks"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scrossen/agent-crystals.git"
+  }
+}
