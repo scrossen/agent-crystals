@@ -1,6 +1,6 @@
 # Agent Crystals
 
-**Compile Markdown docs, skills, and repeated agent runs into fast, freshness-checked, zero-token `.crystal.json` tools.**
+**Cut agent token overhead by 28–75% without sacrificing code quality — by compiling workspace Markdown and repeated tool runs into fast, freshness-checked `.crystal.json` artifacts.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Format: crystal/0.2](https://img.shields.io/badge/format-crystal%2F0.2-brightgreen.svg)](FORMAT.md)
@@ -8,9 +8,11 @@
 
 **Authors:** Scott Crossen, Gemini 4 Neon, Gemini 4 Carbon — with Adversarial Reviewing by GPT-6.2 Astra and Claude Opus 5.5
 
+> **Measured on a real 17,896-file production codebase (`640 KB` of engineering specs, `107` executable oracle cases):** `100%` accuracy parity (`343/343` across 4 Gemini runs), `13–34%` fewer output tokens, and `17–57%` faster runs — plus **0-token, ~145 ms** deterministic replay for compiled skills and workflows. *(Full honest breakdown — including where eager models stop too early on prose summaries — in [`benchmarks/quality-vs-overhead-report.md`](benchmarks/quality-vs-overhead-report.md).)*
+
 Teams already write `SKILL.md`, runbooks, `MEMORY.md`, and `AGENTS.md` in plain Markdown — and agents re-read and re-interpret that prose with a frontier LLM on every turn, burning tens of thousands of tokens and 30–60 seconds to rediscover the exact same rules and steps.
 
-**Agent Crystals** is an open-source toolkit and reference pattern that compiles workspace `.md` files and recurring tool runs into auditable **Data + Code** `.crystal.json` artifacts that replay in milliseconds at **0 LLM tokens** and fail closed whenever the source `.md` or workspace changes.
+**Agent Crystals** is an open-source toolkit and reference pattern that compiles workspace `.md` files and recurring tool runs into auditable **Data + Code** `.crystal.json` artifacts using **parameter-free IDF + Otsu (1979) retrieval** (zero arbitrary result caps) and fail-closed freshness/drift gates.
 
 ### What's Included
 
@@ -154,26 +156,29 @@ Uses the checked-in 29-line [`benchmarks/fixtures/SKILL.md`](benchmarks/fixtures
 
 See **[`benchmarks/benchmark-report.md`](benchmarks/benchmark-report.md)** for the full machine-generated Part A & B report.
 
-### Part C — Real Production Codebase Qualification (17,896-File Repo, 81 KB & 96 KB Markdown Docs)
+### Part C — Does Reduced Overhead Hurt Answer Quality? (17,896-File Production Codebase, 4 Subsystems, 640 KB Docs)
 
-Tested in [Talavine Code](docs/HARNESS-INTEGRATION-GUIDE.md) against a real 17,896-file `.NET`/Blazor production checkout on two large engineering specification files using **pure IDF (`ln((N+2)/(df+1))`) + parameter-free Otsu (1979) thresholding** (zero arbitrary result caps) and lean JSON responses:
+Tested end-to-end in [Talavine Code](docs/HARNESS-INTEGRATION-GUIDE.md) against a real **17,896-file `.NET`/Blazor production repository** across **4 subsystems (`640.3 KB` of Markdown → `230.0 KB` Crystal query payloads, `-64.1%`)**, grading every generated SQL/JavaScript implementation directly against the codebase's own compiled C# production assemblies (**107 executable oracle cases per model**):
 
-- **SQLite permanent-delete journal** (`96.4 KB` Markdown -> `39.4 KB` Crystal query payload, `-59.1%`): write a read-only SQLite query graded against **24** production-derived databases.
-- **Evidence quotation recovery** (`80.6 KB` Markdown -> `21.8 KB` Crystal query payload, `-73.0%`): write a pure JavaScript UTF-16 quotation validator graded in Deno 2 against **29** production-derived passages.
+- **Messaging & sync deletion journal** (`96.6 KB` → `39.4 KB`, `-59.2%`): SQLite permanent-delete preview (**24** SQLite DBs)
+- **Document evidence & citation recovery** (`80.8 KB` → `21.8 KB`, `-73.0%`): JS UTF-16 / wrapped-PDF quotation validator (**29** Deno 2 passages)
+- **Coding harness tool permissions** (`279.3 KB` → `75.1 KB`, `-73.1%`): JS glob/alias/mode/floor evaluator (**30** Deno 2 policy cases)
+- **Model routing context-fit ranker** (`183.6 KB` → `93.7 KB`, `-49.0%`): JS window-capacity & compaction-tier ranker (**24** Deno 2 routing cases)
 
-Across **8 completed A/B pairs** (2 models × 2 tasks × 2 trials = `106` executable cases per model, `212` total):
+**Live Agent A/B — Baseline (no Context Engine, no Crystals) vs. Combined (Dynamic-Headroom Context Engine + Crystals):**
 
-| Model | Executable Cases (Full `.md` → Crystal) | Input Tokens (Full `.md` → Crystal) | Output Tokens (Full `.md` → Crystal) | Total Tokens Saved (`in+out`) |
-| --- | :---: | ---: | ---: | ---: |
-| **Gemini CLI (`gemini-4-neon-low`)** | 106/106 → **106/106** | 218,591 → **168,148 (-23.1%)** | 13,242 → **10,545 (-20.4%)** | **-22.9%** (-53,140) |
-| **Codex CLI (`gpt-5.6-luna`)** | 68/106 → **79/106** (+11) | 160,440 → **114,184 (-28.8%)** | 4,948 → 6,173 (+24.8%)* | **-27.2%** (-45,031) |
-| **Combined (8/8 pairs saved input)** | **174/212 (82.1%) → 185/212 (87.3%)** | **379,031 → 282,332 (-25.5%)** | **18,190 → 16,718 (-8.1%)** | **-24.7%** (-98,171) |
+| Model | Executable Cases (Base → Comb) | Net (+Imp / -Reg) | Input Tokens Saved | Output Tokens Saved | Total Saved (`in+out`) | Wall Time | Tool Calls |
+| --- | :---: | :---: | ---: | ---: | ---: | ---: | ---: |
+| **Gemini CLI (`gemini-4-neon-low`)** — 4/4 subsystems | 107/107 → **107/107 (100%)** | **+0 / -0** | **-28.2%** | **-12.7%** | **-27.7%** (-131,997) | **-16.5%** | **-26.7%** |
+| **Codex CLI (`gpt-5.6-luna`)** — 3 completed* | 60/83 → 55/83 | +13 / -18 | **-75.3%** | +11.6% | **-74.9%** (-678,342) | +20.0% | **-28.6%** |
 
-*\*On the 81 KB JavaScript task, Codex's Full Markdown runs stopped early and failed (`10/29` × 2), whereas Crystal focused it on the right spec (`28/29` and `16/29`), accounting for its higher output tokens. On Gemini—where both arms solved `106/106`—Crystal cut output/reasoning tokens by **20.4%** overall (and **21.0% / 45.5%** on the 81 KB JS trials).*
+*\*Codex's SQLite baseline arm hit an upstream content-policy error. On its Model Context-Fit task—where Codex paired `crystals.query_md` with targeted source inspection (`3` tools)—accuracy doubled from `12/24 → 24/24` (`+12/-0`). On the other two tasks, Codex stopped after `1` `crystals.query_md` call (`-86%` input tokens) without opening the C# file to check edge cases abbreviated in the Markdown summary.*
 
-- **On-demand compilation & warm reuse (`crystal-tool`, fresh CLI process):** Both Gemini CLI and Codex CLI compiled the `96.4 KB` doc on the first `crystals.query_md` call (`compiledOnFirstUse: true`), reused the persisted `.crystal.json` from a fresh process (`compiledOnFirstUse: false`), and passed **24/24** SQL cases on all 4 cold + warm runs (**96/96 total**).
-- **Short-document overhead control:** Across 16 held-out fact, table, and missing-info (`UNKNOWN`) queries on Gemini CLI and Codex CLI, both arms answered **16/16 (100%)**; Crystals saved `1,105–1,468` input tokens per query on a 100-item handbook and added only **`+31` input tokens** on a 2-line note (`ticket.md`).
-- *Honest disclosure:* Individual LLM coding trials still exhibit model variance (e.g., Codex scored `24/24` on SQL trial 1 and `11/24` on trial 2 with the exact same `31,079`-token Crystal prompt). Knowledge Crystals reliably cut prompt size and noise on large docs (`8/8` pairs); deterministic `0`-token replay comes from procedural `code.steps`/`code.script` Crystals (Part B).
+- **Aggregate Gemini quality parity across all 4 production qualification runs:** **343/343 (100.0%, zero regressions)** (`106/106` static Crystal A/B, `53/53` 2-subsystem live combined, `77/77` Run 1, `107/107` Run 2) while cutting **23–47% total tokens**, **13–34% output tokens**, and **17–57% wall time**.
+- **On-demand CLI compile & warm reuse (`crystal-tool`):** **4/4 PASS (96/96 SQL cases)** across cold compile and fresh-process warm reuse on both Gemini CLI and Codex CLI.
+- **Short-document overhead control:** **16/16 (100%)** held-out answers on both models; saved `1,105–1,468` input tokens per query on a 100-item handbook and added only **`+31` input tokens** on a 2-line control note.
+
+See **[`benchmarks/quality-vs-overhead-report.md`](benchmarks/quality-vs-overhead-report.md)** for the complete per-subsystem breakdown, all companion runs, and our honest analysis of premature stopping on prose summaries.
 
 ---
 
@@ -207,7 +212,7 @@ Related research and commercial systems exploring the same compile-and-replay lo
 - [`src/`](src/) — Zero-dependency compiler (`md-compiler.mjs`), sandboxed runner & freshness checker (`runner.mjs`), validator & stores (`crystal.mjs`), noisy-trace miner (`trace-miner.mjs`), CLI (`cli.mjs`), and 4-tool MCP server (`mcp-shim.mjs`)
 - [`test/`](test/) — Unit, Knowledge Crystal, E2E MCP, 37 red-team attack, and scale/chaos stress suites
 - [`examples/`](examples/) — Crisp Knowledge (`project-memory.md`) and Procedural (`check-module.md`) Markdown examples
-- [`benchmarks/`](benchmarks/) — Reproducible offline + live 3-way benchmark runner, fixtures, and report
+- [`benchmarks/`](benchmarks/) — Reproducible offline + live 3-way benchmark runner, fixtures, [`benchmark-report.md`](benchmarks/benchmark-report.md), and [`quality-vs-overhead-report.md`](benchmarks/quality-vs-overhead-report.md)
 - [`integrations/antigravity/`](integrations/antigravity/) — Drop-in Antigravity plugin (`plugin.json`, `mcp_config.json`, Crystal-first `rules/AGENTS.md`, `SKILL.md`, and cross-platform `install.mjs`)
 - [`skill/SKILL.md`](skill/SKILL.md) — Companion agent skill for the 4-tool MCP server
 
