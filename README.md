@@ -156,6 +156,29 @@ See **[`benchmarks/benchmark-report.md`](benchmarks/benchmark-report.md)** for t
 
 ---
 
+## Prior Art & Positioning
+
+Agent Crystals does **not** claim to invent trace compilation, macro recording, or tracing JIT deoptimization. It is a **practical, security-first, zero-dependency implementation** of an established technique — focused on compiling Markdown teams already keep in Git into reviewable, fail-closed `.crystal.json` artifacts.
+
+Related research and commercial systems exploring the same compile-and-replay loop:
+
+- **[SkillCache](https://arxiv.org/abs/2611.10022)** (*How Much Skill Orchestration Can LLM Agents Compile Away?*) — one-trace specialization of agent skills into executable capsules with natural-language fallback and local deoptimization (reporting 74–81% token reductions on 87 SkillsBench tasks, and showing why zero-shot static compilation of prose without execution evidence is brittle).
+- **[FlashScript](https://arxiv.org/abs/2610.33876)** (USC & Microsoft Research) — compiles recurring agent traces into reusable neuro-symbolic programs that keep deterministic steps in code and isolate model calls to explicit judgment points.
+- **[PreAct](https://arxiv.org/abs/2606.17929)** (Pine AI) — compiles computer-use agent runs into verified state-machine programs gated by an independent evaluator before admission.
+- **[ActionEngine](https://arxiv.org/abs/2602.20502)** (Georgia Tech & Microsoft Research) — builds updatable offline state-machine graphs for programmatic web execution with reactive patching on failure.
+- **[Self-Healing Harness](https://arxiv.org/abs/2609.24130)** (UIC & Capital One AI Labs) — admission control and corpus-level regression checking for agent self-modifications, finding that 55% of unchecked repairs fixed the triggering failure while breaking earlier working cases.
+- **Commercial browser/agent caches** such as Stagehand and Skyvern cache generated actions/code internally with LLM fallback on failure.
+
+### What Agent Crystals focuses on
+
+1. **Markdown teams already maintain:** compiles existing `SKILL.md`, `MEMORY.md`, `AGENTS.md`, and runbooks directly into `.crystals/*.crystal.json` pinned to source `mtime` + `sha256` (fail-closed `stale_source` if the `.md` changes).
+2. **Repo-native trust & security model:** canonical SHA-256 approval pinning, Zero-Secret compile and runtime scrubbing, write-ahead `.lock` (`uncertain_write`) crash barriers, `node --permission` + null-prototype VM sandboxing, and Windows/POSIX path confinement.
+3. **Drop-in adoption path:** zero runtime dependencies, a 4-tool MCP server (`src/mcp-shim.mjs`), an Antigravity plugin (`integrations/antigravity/`), and a [Harness Integration Guide](docs/HARNESS-INTEGRATION-GUIDE.md) for teams implementing the pattern natively.
+
+*Roadmap ideas inspired by the literature above: optional golden-case regression suites before promoting a repaired Crystal (from Self-Healing Harness), explicit bounded LLM judgment steps inside compiled artifacts (from FlashScript), and a larger SkillsBench comparison.*
+
+---
+
 ## Repository Layout
 
 - [`FORMAT.md`](FORMAT.md) — Practical reference for the `.crystal.json` (`crystal/0.2`) file format
