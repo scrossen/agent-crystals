@@ -6,7 +6,7 @@
 [![Format: crystal/0.2](https://img.shields.io/badge/format-crystal%2F0.2-brightgreen.svg)](FORMAT.md)
 [![Node.js: >=22](https://img.shields.io/badge/node-%3E%3D22-339933.svg)](package.json)
 
-**Authors:** Scott Crossen, Gemini 4 Neon, Gemini 4 Carbon — with Adversarial Reviewing by GPT-6.2 Astra and Claude Opus 5.5
+**Author:** Scott Crossen
 
 > **Measured on a real 17,896-file production codebase (`640 KB` of engineering specs, `107` executable oracle cases):** `100%` accuracy parity (`343/343` across 4 Gemini runs), `13–34%` fewer output tokens, and `17–57%` faster runs — plus **0-token, ~145 ms** deterministic replay for compiled skills and workflows. *(Full honest breakdown — including where eager models stop too early on prose summaries — in [`benchmarks/quality-vs-overhead-report.md`](benchmarks/quality-vs-overhead-report.md).)*
 

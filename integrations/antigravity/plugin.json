@@ -4,7 +4,7 @@
   "description": "Compile Markdown docs, skills, and repeated agent runs into fast, freshness-checked, zero-token .crystal.json tools via a zero-dependency 4-tool MCP server and trace miner (crystal/0.2).",
   "version": "0.2.0",
   "author": {
-    "name": "Scott Crossen, Gemini 4 Neon, Gemini 4 Carbon",
+    "name": "Scott Crossen",
     "url": "https://github.com/scrossen"
   },
   "homepage": "https://github.com/scrossen/agent-crystals",
