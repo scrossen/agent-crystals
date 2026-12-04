@@ -152,7 +152,28 @@ Uses the checked-in 29-line [`benchmarks/fixtures/SKILL.md`](benchmarks/fixtures
 - **Run 3 drift handling:** fail-closed `drift` detected in **6.00 ms** (`0` tools dispatched) -> 1 live LLM heal of `SKILL.md` (`101,497` tokens) -> `4.62 ms` deterministic recompile -> Runs 4–5 replayed in `143–150 ms` at **0 LLM tokens**.
 - *Honest disclosure:* Because `benchmarks/fixtures/SKILL.md` includes a fenced `sh` block, initial compilation ran deterministically in `3.56 ms` (`0` LLM tokens). Prose-only procedural Markdown without fenced commands uses 1 initial LLM compile call via `compileMarkdownFile(..., { llm })`.
 
-See **[`benchmarks/benchmark-report.md`](benchmarks/benchmark-report.md)** for the full machine-generated report and per-run breakdown.
+See **[`benchmarks/benchmark-report.md`](benchmarks/benchmark-report.md)** for the full machine-generated Part A & B report.
+
+### Part C — Real Production Codebase Qualification (17,896-File Repo, 81 KB & 96 KB Markdown Docs)
+
+Tested in [Talavine Code](docs/HARNESS-INTEGRATION-GUIDE.md) against a real 17,896-file `.NET`/Blazor production checkout on two large engineering specification files using **pure IDF (`ln((N+2)/(df+1))`) + parameter-free Otsu (1979) thresholding** (zero arbitrary result caps) and lean JSON responses:
+
+- **SQLite permanent-delete journal** (`96.4 KB` Markdown -> `39.4 KB` Crystal query payload, `-59.1%`): write a read-only SQLite query graded against **24** production-derived databases.
+- **Evidence quotation recovery** (`80.6 KB` Markdown -> `21.8 KB` Crystal query payload, `-73.0%`): write a pure JavaScript UTF-16 quotation validator graded in Deno 2 against **29** production-derived passages.
+
+Across **8 completed A/B pairs** (2 models × 2 tasks × 2 trials = `106` executable cases per model, `212` total):
+
+| Model | Executable Cases (Full `.md` → Crystal) | Input Tokens (Full `.md` → Crystal) | Output Tokens (Full `.md` → Crystal) | Total Tokens Saved (`in+out`) |
+| --- | :---: | ---: | ---: | ---: |
+| **Gemini CLI (`gemini-4-neon-low`)** | 106/106 → **106/106** | 218,591 → **168,148 (-23.1%)** | 13,242 → **10,545 (-20.4%)** | **-22.9%** (-53,140) |
+| **Codex CLI (`gpt-5.6-luna`)** | 68/106 → **79/106** (+11) | 160,440 → **114,184 (-28.8%)** | 4,948 → 6,173 (+24.8%)* | **-27.2%** (-45,031) |
+| **Combined (8/8 pairs saved input)** | **174/212 (82.1%) → 185/212 (87.3%)** | **379,031 → 282,332 (-25.5%)** | **18,190 → 16,718 (-8.1%)** | **-24.7%** (-98,171) |
+
+*\*On the 81 KB JavaScript task, Codex's Full Markdown runs stopped early and failed (`10/29` × 2), whereas Crystal focused it on the right spec (`28/29` and `16/29`), accounting for its higher output tokens. On Gemini—where both arms solved `106/106`—Crystal cut output/reasoning tokens by **20.4%** overall (and **21.0% / 45.5%** on the 81 KB JS trials).*
+
+- **On-demand compilation & warm reuse (`crystal-tool`, fresh CLI process):** Both Gemini CLI and Codex CLI compiled the `96.4 KB` doc on the first `crystals.query_md` call (`compiledOnFirstUse: true`), reused the persisted `.crystal.json` from a fresh process (`compiledOnFirstUse: false`), and passed **24/24** SQL cases on all 4 cold + warm runs (**96/96 total**).
+- **Short-document overhead control:** Across 16 held-out fact, table, and missing-info (`UNKNOWN`) queries on Gemini CLI and Codex CLI, both arms answered **16/16 (100%)**; Crystals saved `1,105–1,468` input tokens per query on a 100-item handbook and added only **`+31` input tokens** on a 2-line note (`ticket.md`).
+- *Honest disclosure:* Individual LLM coding trials still exhibit model variance (e.g., Codex scored `24/24` on SQL trial 1 and `11/24` on trial 2 with the exact same `31,079`-token Crystal prompt). Knowledge Crystals reliably cut prompt size and noise on large docs (`8/8` pairs); deterministic `0`-token replay comes from procedural `code.steps`/`code.script` Crystals (Part B).
 
 ---
 

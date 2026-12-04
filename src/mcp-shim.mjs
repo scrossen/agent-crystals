@@ -957,16 +957,18 @@ export function createCrystalMcpHandler({
       }
     }
 
+    const logs = Array.isArray(res.logs) ? res.logs : [];
+    const sourceFile = res.sourceFile ?? crystal.source?.file ?? null;
     return scrubValue({
       ok: Boolean(res.ok),
       status,
       name: crystal.name,
-      hash: res.hash ?? crystalHash(crystal),
-      summary,
-      result: res.result ?? null,
-      logs: res.logs ?? [],
-      sourceFile: res.sourceFile ?? crystal.source?.file ?? null,
-      repairHint,
+      ...(status !== "ok" || compiledOnFirstUse || recompiledBecauseStale ? { hash: res.hash ?? crystalHash(crystal) } : {}),
+      ...(summary ? { summary } : {}),
+      ...(res.result !== undefined && res.result !== null ? { result: res.result } : {}),
+      ...(logs.length > 0 ? { logs } : {}),
+      ...(sourceFile ? { sourceFile } : {}),
+      ...(repairHint ? { repairHint } : {}),
       toolsRun: res.toolsRun ?? 0,
       llmTokens: res.llmTokens ?? 0,
       ...(compiledOnFirstUse ? { compiledOnFirstUse: true } : {}),
